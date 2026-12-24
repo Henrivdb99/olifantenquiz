@@ -121,6 +121,7 @@ h2{display:none}
 #rank div.top{background:linear-gradient(90deg,#fff3a0,#ffb300,#fff3a0);background-size:200%;animation:in .6s both,shine 1.5s linear infinite}
 @keyframes in{from{transform:scale(0) rotate(-180deg);opacity:0}}
 .conf{position:fixed;top:-3rem;z-index:21;pointer-events:none;font-size:2rem;animation:fall linear infinite}
+body.live #list button:last-child{display:none}
 </style></head><body><main>
 <h1>🎄 De knetterknotse witte olifantenquiz 🥂<small style="display:block;font-size:.45em">U geprezenteerdt door Jonaz en Henry</small></h1><div>
 <p id="r"></p><div id="pots"></div>
@@ -250,5 +251,6 @@ for(let k=0;k<60;k++){const c=el('div',rnd(['🎉','🎊','✨','⭐','🎁','�
 const oldDraw=$('draw').onclick,lastPots=pots;
 pots=()=>{lastPots();if(d.r>=10)$('draw').textContent='🏆 Toon de winnaar!'};
 $('draw').onclick=e=>{if(d.r>=10){finale();return}oldDraw(e)};
+const prevPots=pots;pots=()=>{prevPots();document.body.classList.toggle('live',d.r>0)};
 pots();board();
 </script></body></html>
