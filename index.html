@@ -63,11 +63,15 @@ button{transition:transform .15s}button:hover{transform:scale(1.06) rotate(-1deg
 .steps{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:1rem 0}
 .steps span{padding:.6rem 1rem;border-radius:2rem;color:#1d2b22;font-weight:600;animation:bob 1.8s ease-in-out infinite alternate}
 .steps span:nth-child(1){background:#ffc857}.steps span:nth-child(2){background:#5fd39a;animation-delay:.3s}.steps span:nth-child(3){background:#ff85b3;animation-delay:.6s}
+.rules{list-style:none;padding:0;text-align:left;font-size:clamp(1rem,1.4vw,1.5rem)}
+.rules li{margin:.45rem 0;padding:.5rem .9rem;border-radius:1rem;color:#1d2b22;background:#ffc857}
+.rules li:nth-child(3n+2){background:#5fd39a}.rules li:nth-child(3n){background:#ff85b3}
+.hero .rules b{display:inline;font:inherit;font-weight:600;color:inherit}
 </style></head><body><main>
 <h1>🎄 De knetterknotse witte olifantenquiz 🥂<small style="display:block;font-size:.45em">U geprezenteerdt door Jonaz en Henry</small></h1><div>
 <p id="r"></p><div id="pots"></div>
 <button class="m w" id="draw">🎰 Nieuwe ronde</button>
-<p>Schrijf je schatting op, toon tegelijk en zoek het antwoord op. Punten: 3, 2 en 1. Slaat de combinatie nergens op? Trek dat ene kaartje opnieuw met ↻.</p>
+<p>Schrijf je schatting op, toon tegelijk en zoek het antwoord op. Punten: +3, +2, +1 en −1 voor de verste. Slaat de combinatie nergens op? Trek dat ene kaartje opnieuw met ↻.</p>
 </div><div><h2>🏆 Scorebord</h2>
 <form id="f"><input id="n" placeholder="Naam" maxlength="20" aria-label="Naam"><button class="m">Voeg toe</button></form>
 <div id="list"></div>
@@ -172,7 +176,7 @@ else for(const x of r.sources.slice(0,2))if(/^https?:/.test(x.url)){const a=el('
 catch(e){if(id!==n)return;out.textContent='';src.textContent='Niet gelukt. Gebruik “Zoek antwoord”.'}
 if(id===n)ask.disabled=false}})();
 const hero=el('div','',null,'hero');
-hero.innerHTML='<div class="big">🐘🎁</div><b>Wie opent het eerste pakje?</b><div class="steps"><span>🎰 Trek een vraag</span><span>✏️ Schat allemaal</span><span>🏆 Scoor punten</span></div>';
+hero.innerHTML='<div class="big">🐘🎁</div><b>Wie opent het eerste pakje?</b><ol class="rules"><li>📝 Zet eerst alle namen in het scorebord. Wie niet bestaat, kan niet winnen.</li><li>🎰 Trek een vraag en laat het lot (en de olifant) beslissen.</li><li>✏️ Iedereen schat op papier. Spieken bij de buren is zéér onkerstelijk.</li><li>📣 Toon samen jullie antwoorden. Lachen mag, uitlachen ook een beetje.</li><li>🔎 Controleer het juiste antwoord.</li><li>🏆 Dichtste <b>+3</b>, tweede <b>+2</b>, derde <b>+1</b>, verste <b>−1</b> 🙈</li><li>👑 Na 10 rondes hebben we een winnaar, die het eerste pakje mag kiezen!</li></ol>';
 $('pots').before(hero);
 const help=$('draw').nextElementSibling,basePots=pots;
 pots=()=>{basePots();const on=c.length>0;hero.hidden=on;$('r').hidden=!on;$('pots').hidden=!on;box.hidden=!on;if(help&&help.tagName=='P')help.hidden=!on;$('draw').textContent=on?'🎰 Nieuwe ronde':'🎄 Start de quiz!'};
