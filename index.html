@@ -1,0 +1,153 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De knetterknotse witte olifantenquiz</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="Een Nederlandstalig schatspel voor een groep. Trek willekeurig een onderwerp, eigenschap en vergelijking, schat samen en houd punten bij op een scorebord.">
+<style>
+:root{color-scheme:light;--bg:#f6f1e7;--card:#fff;--fg:#1d2b22;--a:#a3222c;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#13201a;--card:#1d3027;--fg:#f1ece0;--a:#e0636b;--on:#13201a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#13201a;--card:#1d3027;--fg:#f1ece0;--a:#e0636b;--on:#13201a}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.4 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1rem}
+h1,h2{color:var(--a);margin:.8rem 0}
+.p{background:var(--card);border-radius:.6rem;padding:.7rem;margin:.5rem 0;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.p b{font-size:1.25rem}.p span{flex:1;overflow-wrap:anywhere}
+.spin b{display:inline-block;animation:roll .09s linear infinite;filter:blur(1px)}
+@keyframes roll{from{transform:translateY(-60%);opacity:.3}to{transform:translateY(60%);opacity:1}}
+.won{animation:pop .5s}@keyframes pop{50%{transform:scale(1.06);box-shadow:0 0 1.2rem gold}}
+button:disabled{opacity:.5}
+#reset{margin-top:.8rem}
+button,input{font:inherit;border-radius:.5rem;padding:.5rem .7rem;border:1px solid var(--a);background:var(--card);color:var(--fg)}
+.m{background:var(--a);color:var(--on)}.w{width:100%;padding:.9rem}
+form{display:flex;gap:.5rem}input{flex:1;min-width:0}
+
+/* tv-thema */
+:root,:root[data-theme]{color-scheme:dark;--bg:#0b1d2a;--card:#fffaf0;--fg:#1d2b22;--a:#b3202c;--on:#fff}
+html{background:#0b1d2a}
+body{background:radial-gradient(circle at 50% 0,#1d4b5c,#081420 70%) fixed;color:#fff;min-height:100vh}
+main{max-width:none;display:grid;gap:0 2vw;padding:3.5rem 3vw 5rem;position:relative;z-index:1}
+h1,h2{color:#ffd66b;text-shadow:0 0 .8rem #b8860b;margin:.3rem 0}h1{font-size:clamp(2rem,4vw,4rem)}
+.p{color:var(--fg);border:3px solid #d4a62a}
+#pots .p{min-height:9vh;font-size:clamp(1rem,1.8vw,2rem)}#pots .p b{font-size:1.3em}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:0 .5rem}
+#list .p{margin:.2rem 0;padding:.3rem .5rem;gap:.2rem}#list button{padding:.2rem .4rem}
+@media (min-width:800px){main{grid-template-columns:3fr 2fr;align-items:start}h1{grid-column:1/-1;text-align:center}}
+.deco{position:fixed;pointer-events:none;z-index:0;white-space:nowrap}
+.bulbs{top:0;left:0;right:0;display:flex;justify-content:space-around;z-index:2;font-size:1.6rem;overflow:hidden}
+.bulbs i{width:1rem;height:1.5rem;border-radius:50%;background:currentColor;box-shadow:0 0 1rem .2rem currentColor;animation:blink 1.2s infinite alternate}
+@keyframes blink{to{opacity:.25}}
+.floor{bottom:0;left:0;right:0;display:flex;justify-content:space-between;font-size:clamp(1.8rem,3.5vw,3.8rem);overflow:hidden}
+.fall{top:-3rem;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.boom{animation:boom 2.4s ease-out infinite;font-size:4rem}@keyframes boom{0%{transform:scale(0);opacity:1}70%{opacity:1}100%{transform:scale(2);opacity:0}}
+</style></head><body><main>
+<h1>🎄 De knetterknotse witte olifantenquiz 🥂<small style="display:block;font-size:.45em">U geprezenteerdt door Jonaz en Henry</small></h1><div>
+<p id="r"></p><div id="pots"></div>
+<button class="m w" id="draw">🎰 Nieuwe ronde</button>
+<p>Schrijf je schatting op, toon tegelijk en zoek het antwoord op. Punten: 3, 2 en 1. Slaat de combinatie nergens op? Trek dat ene kaartje opnieuw met ↻.</p>
+</div><div><h2>🏆 Scorebord</h2>
+<form id="f"><input id="n" placeholder="Naam" maxlength="20" aria-label="Naam"><button class="m">Voeg toe</button></form>
+<div id="list"></div>
+<button id="reset">Scores wissen</button> <button id="full">📺 Volledig scherm</button></div>
+</main><script>
+const S="een olifant,een vliegtuig,een pizza,de Eiffeltoren,een gsm,een voetbal,een piano,een auto,een huis,een boom,een fiets,een trein,een boek,een horloge,een bed,een zwembad,een giraf,een walvis,een banaan,een kerstboom,een koelkast,een helikopter,een schildpad,een gitaar,een brood,een cruiseschip,een wasmachine,een paard,een ei,een lift,het Atomium,een frietkot,een pinguïn,een bus,een watermeloen,een raket,een kameel,een laptop,een kasteel,een kaars".split(",");
+const E={
+gewicht:["Hoeveel kilogram weegt het?","Hoeveel olifanten wegen evenveel?","Hoeveel flessen water van 1 liter wegen evenveel?"],
+"lengte of breedte":["Hoe lang is het in centimeter?","Hoeveel bananen na elkaar is dat?","Hoeveel keer past het in een voetbalveld?"],
+hoogte:["Hoe hoog is het in centimeter?","Hoeveel giraffen op elkaar is dat?","Hoeveel keer moet je het stapelen om de Eiffeltoren te evenaren?"],
+prijs:["Hoeveel euro kost het?","Hoeveel pizza’s kun je daarvoor kopen?","Hoeveel nieuwe iPhones is dat waard?"],
+"leeftijd of levensduur":["Hoeveel jaar gaat het gemiddeld mee?","In welk jaar bestond het voor het eerst?","Wat is het oudste exemplaar, in jaren?"],
+snelheid:["Wat is de topsnelheid in km/u?","Hoeveel seconden doet het over 100 meter?","Hoeveel minuten doet het over 10 km?"],
+"aantal onderdelen":["Uit hoeveel onderdelen bestaat het?","Hoeveel kleuren zie je gemiddeld op één exemplaar?","Hoeveel passen er in je woonkamer?"],
+temperatuur:["Bij hoeveel °C gaat het stuk?","Wat is de laagste temperatuur in °C die het overleeft?","Hoe warm is het vanbinnen, in °C?"],
+"tijd om het te maken":["Hoeveel uur duurt het om er één te maken?","Hoeveel keer kun je intussen Home Alone bekijken?","Hoeveel dagen duurt het van grondstof tot eindproduct?"],
+"afstand in een heel leven":["Hoeveel kilometer legt het in totaal af?","Hoeveel keer rond de aarde is dat?","Hoeveel keer Brussel–Rome is dat?"]};
+S.push(...['een kalkoen', 'een sneeuwman', 'een champagnefles', 'een kerstbal', 'een slee', 'een rendier', 'een vuurpijl', 'een discobal', 'een cadeau', 'een frietje', 'een wafel', 'een praline', 'een koe', 'een kip', 'een mier', 'een haai', 'een olifantenjong', 'een kangoeroe', 'een egel', 'een dolfijn', 'een tractor', 'een motor', 'een skateboard', 'een tram', 'een onderzeeër', 'een luchtballon', 'een vuurtoren', 'een molen', 'een kerk', 'een brug', 'een iglo', 'een tent', 'een zetel', 'een tandenborstel', 'een paraplu', 'een drumstel', 'een televisie', 'een microgolfoven', 'een stofzuiger', 'een schaakbord']);
+Object.assign(E,{
+volume:["Hoeveel liter is het ongeveer?","Hoeveel champagneflessen van 75 cl kun je ermee vullen?","Hoeveel badkuipen is dat?"],
+oppervlakte:["Hoeveel vierkante meter neemt het in?","Hoeveel A4-bladen heb je nodig om het in te pakken?","Hoeveel passen er op een tennisveld?"],
+omtrek:["Hoe groot is de omtrek in centimeter?","Hoeveel mensen hand in hand passen er rond?","Hoeveel meter kerstverlichting heb je nodig om het te omwikkelen?"],
+geluid:["Hoeveel decibel maakt het op zijn luidst?","Vanaf hoeveel meter hoor je het niet meer?","Hoeveel seconden hoor je het na één tik?"],
+energie:["Hoeveel kilocalorieën levert het op als je het verbrandt?","Hoeveel watt heeft het nodig of levert het?","Hoeveel kWh kost het om er één te maken?"],
+water:["Hoeveel liter water is nodig om er één te maken?","Hoeveel procent ervan is water?","Hoeveel meter diep kan het onder water voor het stukgaat?"],
+"aantal in de wereld":["Hoeveel zijn er wereldwijd?","Hoeveel zijn er in België?","Hoeveel worden er per jaar bij gemaakt of geboren?"],
+woord:["Hoeveel letters heeft de Engelse naam ervan?","Hoeveel Scrabblepunten is het Nederlandse woord waard?","Hoeveel miljoen zoekresultaten geeft Google op het woord?"],
+record:["Hoe zwaar is de grootste ooit, in kg?","Hoe lang is de langste ooit, in meter?","Wat is het hoogste bedrag ooit betaald voor één exemplaar, in euro?"],
+verzenden:["Hoeveel kartonnen dozen van 1 m³ heb je nodig?","Hoeveel kerstmannen zijn nodig om het te dragen?","Hoeveel euro kost het om het van Gent naar New York te sturen?"]});
+const P=Object.keys(E),L=["Onderwerp","Eigenschap","Vergelijking"];
+let c=[],d={r:0,pl:[]},used=[];
+try{const s=JSON.parse(localStorage.getItem('dp'));if(s&&Array.isArray(s.pl))d=s}catch(e){}
+const $=id=>document.getElementById(id),rnd=a=>a[Math.random()*a.length|0];
+const save=()=>{try{localStorage.setItem('dp',JSON.stringify(d))}catch(e){}};
+function el(t,txt,fn,cls){const e=document.createElement(t);e.textContent=txt;if(fn)e.onclick=fn;if(cls)e.className=cls;return e}
+function pick(i){
+if(i==0){if(used.length>=S.length)used=[];c[0]=rnd(S.filter(x=>!used.includes(x)));used.push(c[0])}
+if(i==1){c[1]=rnd(P.filter(x=>x!=c[1]));pick(2)}
+if(i==2)c[2]=rnd(E[c[1]].filter(x=>x!=c[2]))}
+function pots(){
+$('r').textContent=d.r?'Ronde '+d.r+' van 10':'Klaar om te trekken';
+$('pots').replaceChildren(...c.map((v,i)=>{const x=el('div','',null,'p'),s=el('span',L[i]+': ');s.append(el('b',v));const b=el('button','↻',()=>{pick(i);pots();spin(i==1?[1,2]:[i])});b.setAttribute('aria-label','Opnieuw: '+L[i]);x.append(s,b);return x}))}
+let busy=false;
+function spin(ids){
+if(busy)return;busy=true;
+const rows=[...$('pots').children],pool=[S,P,Object.values(E).flat()];
+document.querySelectorAll('#pots button,#draw,#reset').forEach(b=>b.disabled=true);
+ids.forEach((i,k)=>{const x=rows[i],b=x.querySelector('b');x.classList.add('spin');
+const t=setInterval(()=>b.textContent=rnd(pool[i]),90);
+setTimeout(()=>{clearInterval(t);x.classList.remove('spin');x.classList.add('won');b.textContent=c[i];
+if(k==ids.length-1){busy=false;document.querySelectorAll('#pots button,#draw,#reset').forEach(q=>q.disabled=false)}},900+k*600)})}
+function board(){
+$('list').replaceChildren(...[...d.pl].sort((a,b)=>b.s-a.s).map(p=>{const x=el('div','',null,'p');x.append(el('span',p.n+': '+p.s));
+for(const k of [3,2,1,-1])x.append(el('button',k>0?'+'+k:'−1',()=>{p.s+=k;save();board()}));
+x.append(el('button','✕',()=>{d.pl=d.pl.filter(q=>q!==p);save();board()}));return x}))}
+$('draw').onclick=()=>{d.r++;[0,1].forEach(pick);save();pots();spin([0,1,2])};
+$('f').onsubmit=e=>{e.preventDefault();const n=$('n').value.trim();if(n){d.pl.push({n,s:0});$('n').value='';save();board()}};
+let arm=false;$('reset').onclick=e=>{if(!arm){arm=true;e.target.textContent='Zeker? Tik nog eens';return}arm=false;e.target.textContent='Scores wissen';d.r=0;d.pl.forEach(p=>p.s=0);c=[];used=[];save();pots();board()};
+
+function deco(txt,cls,css){const e=el('div',txt,null,'deco '+cls);e.setAttribute('aria-hidden','true');Object.assign(e.style,css||{});document.body.append(e);return e}
+const bulbs=deco('','bulbs');for(let i=0;i<30;i++){const b=el('i','');b.style.color=['#ff4d4d','#ffd66b','#4dff88','#4db8ff'][i%4];b.style.animationDelay=(i%5)*.25+'s';bulbs.append(b)}
+const floor=deco('','floor');for(const x of '🎄🎁⛄🦌🎅🍾🥂🔔🕯️🤶🍪🧦⭐🎉🎄'.match(/\p{Extended_Pictographic}\uFE0F?/gu))floor.append(el('span',x));
+for(let i=0;i<40;i++)deco(rnd(['❄','❅','❆','•','✨']),'fall',{left:Math.random()*100+'vw',fontSize:.8+Math.random()*1.4+'rem',animationDuration:6+Math.random()*9+'s',animationDelay:-Math.random()*15+'s',opacity:.8});
+[[4,8],[90,10],[2,55],[93,60]].forEach(([x,y],i)=>deco('🎆','boom',{left:x+'vw',top:y+'vh',animationDelay:i*.6+'s'}));
+$('full').onclick=()=>{const r=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(r.requestFullscreen)r.requestFullscreen().catch(()=>{})};
+let ac,mute=false;
+function tone(f,t=0,dur=.15,type='triangle',vol=.2){if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,a);g.gain.exponentialRampToValueAtTime(.001,a+dur);o.connect(g);g.connect(ac.destination);o.start(a);o.stop(a+dur)}catch(e){}}
+const seq=(n,step,d,type)=>n.forEach((f,i)=>tone(f,i*step,d,type));
+const bells=()=>{for(let i=0;i<6;i++){tone(2100,i*.11,.09,'sine',.12);tone(2800,i*.11,.09,'sine',.08)}};
+const oldSpin=spin;
+spin=ids=>{if(busy)return;oldSpin(ids);const end=900+(ids.length-1)*600;
+for(let t=0;t<end;t+=90)tone(300+Math.random()*500,t/1000,.04,'square',.06);
+ids.forEach((_,k)=>tone(1047+k*262,(900+k*600)/1000,.5,'sine',.3));
+if(ids.length>1)setTimeout(()=>seq([523,659,784,1047],.12,.35),end+200)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.textContent;
+if(/^\+/.test(t))seq([988,1319,1568].slice(0,+t[1]),.09,.25,'square');
+else if(t=='−1')seq([300,200],.15,.25,'sawtooth');
+else if(t=='✕')tone(150,0,.3,'sawtooth');
+else if(b.id=='reset')seq([600,450,300],.12,.2);
+else if(b.id!='sound')bells()},true);
+$('f').addEventListener('submit',()=>seq([660,880],.1,.2));
+const sb=el('button','🔊 Geluid aan',()=>{mute=!mute;sb.textContent=mute?'🔇 Geluid uit':'🔊 Geluid aan';bells()});sb.id='sound';$('full').after(' ',sb);
+const box=el('div','',null,'p'),pre=el('p',''),go=el('a','🔎 Zoek in Google'),cp=el('button','📋 Kopieer prompt',()=>{const f=()=>cp.textContent='Selecteer de tekst en kopieer';try{navigator.clipboard.writeText(pre.textContent).then(()=>cp.textContent='✅ Gekopieerd',f)}catch(e){f()}});
+box.style.display='block';go.target='_blank';go.rel='noopener';go.style.cssText='display:inline-block;background:#b3202c;color:#fff;border-radius:.5rem;padding:.55rem .8rem;margin:0 .5rem;text-decoration:none';
+box.append(el('b','Pas na het schatten: '),go,cp);$('pots').after(box);
+const oldPots=pots;
+pots=()=>{oldPots();box.hidden=!c.length;cp.textContent='📋 Kopieer prompt';if(!c.length)return;
+pre.textContent=`Quizvraag over ${c[0]} (eigenschap: ${c[1]}). Vraag: “${c[2]}” Het woord “het”, “dat” of “er” verwijst naar ${c[0]}. Ga uit van een gemiddeld, nieuw en veelvoorkomend exemplaar in België, tenzij de vraag om een record of het oudste vraagt. Gebruik recente cijfers. Bij een marge neem je het midden. Is het antwoord niet exact te kennen, maak dan de meest redelijke schatting. Antwoord met precies één getal in cijfers, zonder uitleg, zonder marge en zonder extra tekst.`;
+go.href='https://www.google.com/search?q='+encodeURIComponent(pre.textContent)};
+if(!document.documentElement.requestFullscreen)$('full').hidden=true;
+(async()=>{let sample=null;try{sample=await window.claude?.use('sample')}catch(e){}if(!sample)return;
+let web=false;try{web=(await sample.limits()).webSearch}catch(e){}
+const out=el('p',''),src=el('p',''),ask=el('button','✨ Toon antwoord',null,'m');out.style.cssText='font-size:2.5rem;font-weight:bold;margin:.3rem 0';
+box.append(el('br',''),ask,out,src);let n=0;
+const clear=()=>{n++;out.textContent='';src.textContent='';ask.disabled=false};
+const prev=pots;pots=()=>{prev();clear()};clear();
+ask.onclick=async()=>{const id=++n;ask.disabled=true;src.textContent='';out.textContent='⏳';
+try{const r=await sample(pre.textContent,web?{webSearch:true,cache:false}:{cache:false});if(id!==n)return;
+out.textContent=r.text.trim();seq([523,784,1047],.12,.35);
+if(!(r.sources||[]).length)src.textContent='Zonder bron, uit het geheugen van de AI.';
+else for(const x of r.sources.slice(0,2))if(/^https?:/.test(x.url)){const a=el('a',(x.title||'Bron')+' ');a.href=x.url;a.target='_blank';a.rel='noopener';a.style.color='#b3202c';src.append(a)}}
+catch(e){if(id!==n)return;out.textContent='';src.textContent='Niet gelukt. Gebruik “Zoek antwoord”.'}
+if(id===n)ask.disabled=false}})();
+pots();board();
+</script></body></html>
