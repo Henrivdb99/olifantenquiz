@@ -83,6 +83,29 @@ input,button{font-size:16px;padding:.4rem .6rem}
 #list{grid-template-columns:1fr}
 }
 @media (max-height:500px) and (min-width:600px){main{grid-template-columns:3fr 2fr;align-items:start}h1{grid-column:1/-1;text-align:center}}
+
+@media (hover:none){button:hover{transform:none}}
+@media (max-height:500px) and (orientation:landscape){
+main{grid-template-columns:minmax(0,9fr) minmax(0,11fr);padding-top:1rem;padding-bottom:.3rem;gap:0 .6rem}
+h1{font-size:1.25rem;margin:0 0 .2rem}h1 small{display:inline!important;font-size:.65em!important;margin-left:.5rem}
+h2{display:none}
+#r{margin:0;font-size:.75rem}
+#draw{font-size:1rem;padding:.3rem;margin:0 0 .2rem;border-width:2px}
+#pots .p{font-size:.8rem;line-height:1.15;margin:.15rem 0;padding:.2rem .4rem;border-width:2px}
+#pots button{padding:.15rem .45rem}
+#pots~.p{margin:.15rem 0;padding:.2rem .4rem;border-width:2px;font-size:.8rem}
+#pots~.p a,#pots~.p button{display:inline-block;margin:.1rem .2rem;padding:.3rem .4rem;font-size:.8rem}
+#f{gap:.3rem}#f input,#f button{padding:.2rem .5rem}
+#list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem;margin:.2rem 0}
+#list .p{flex-wrap:wrap;gap:.15rem;margin:0;padding:.1rem .2rem;border-width:2px;justify-content:flex-start}
+#list .p span{flex:0 0 100%;font-size:.8rem;line-height:1.1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list button{flex:1;min-width:0;padding:.2rem 0;font-size:.8rem}
+#reset,#sound{font-size:.75rem;padding:.2rem .5rem;margin:0}
+#draw~p{display:none}
+#f input,#f button{font-size:14px;padding:.1rem .5rem}
+#list button{padding:.08rem 0}
+#list .p span{line-height:1}
+}
 </style></head><body><main>
 <h1>🎄 De knetterknotse witte olifantenquiz 🥂<small style="display:block;font-size:.45em">U geprezenteerdt door Jonaz en Henry</small></h1><div>
 <p id="r"></p><div id="pots"></div>
