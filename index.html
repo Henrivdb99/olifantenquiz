@@ -1,6 +1,7 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>De knetterknotse witte olifantenquiz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Mountains+of+Christmas:wght@700&display=swap">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Een Nederlandstalig schatspel voor een groep. Trek willekeurig een onderwerp, eigenschap en vergelijking, schat samen en houd punten bij op een scorebord.">
@@ -41,6 +42,26 @@ h1,h2{color:#ffd66b;text-shadow:0 0 .8rem #b8860b;margin:.3rem 0}h1{font-size:cl
 .floor{bottom:0;left:0;right:0;display:flex;justify-content:space-between;font-size:clamp(1.8rem,3.5vw,3.8rem);overflow:hidden}
 .fall{top:-3rem;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 .boom{animation:boom 2.4s ease-out infinite;font-size:4rem}@keyframes boom{0%{transform:scale(0);opacity:1}70%{opacity:1}100%{transform:scale(2);opacity:0}}
+
+[hidden]{display:none!important}
+body,button,input{font-family:Fredoka,system-ui,sans-serif}
+body{background:linear-gradient(130deg,#0b1d2a,#4a1248,#7a1426,#0f4a3a,#0b1d2a);background-size:400% 400%;animation:sky 18s ease infinite}
+@keyframes sky{50%{background-position:100% 100%}}
+h1,h2,.hero b{font-family:'Mountains of Christmas',Fredoka,cursive}
+h1{animation:glow 2s ease-in-out infinite alternate}@keyframes glow{to{text-shadow:0 0 1.6rem #ff5fa2,0 0 .5rem #ffd66b}}
+#pots .p:nth-child(1){background:linear-gradient(120deg,#fff3c4,#ffc857)}
+#pots .p:nth-child(2){background:linear-gradient(120deg,#d8fbe4,#5fd39a)}
+#pots .p:nth-child(3){background:linear-gradient(120deg,#ffe0ee,#ff85b3)}
+#draw{background:linear-gradient(90deg,#e0243a,#ff8a2a,#e0243a);background-size:200%;animation:shine 2s linear infinite;font-size:1.6rem;font-weight:600;border:3px solid #ffd66b;border-radius:2rem;margin-top:.5rem}
+@keyframes shine{to{background-position:-200%}}
+button{transition:transform .15s}button:hover{transform:scale(1.06) rotate(-1deg)}
+.hero{text-align:center;padding:1rem}
+.hero .big{font-size:clamp(4rem,9vw,8rem);animation:bob 1.6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-1rem) rotate(6deg)}}
+.hero b{display:block;font-size:clamp(1.8rem,3vw,3rem);color:#ffd66b}
+.steps{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:1rem 0}
+.steps span{padding:.6rem 1rem;border-radius:2rem;color:#1d2b22;font-weight:600;animation:bob 1.8s ease-in-out infinite alternate}
+.steps span:nth-child(1){background:#ffc857}.steps span:nth-child(2){background:#5fd39a;animation-delay:.3s}.steps span:nth-child(3){background:#ff85b3;animation-delay:.6s}
 </style></head><body><main>
 <h1>🎄 De knetterknotse witte olifantenquiz 🥂<small style="display:block;font-size:.45em">U geprezenteerdt door Jonaz en Henry</small></h1><div>
 <p id="r"></p><div id="pots"></div>
@@ -130,7 +151,7 @@ $('f').addEventListener('submit',()=>seq([660,880],.1,.2));
 const sb=el('button','🔊 Geluid aan',()=>{mute=!mute;sb.textContent=mute?'🔇 Geluid uit':'🔊 Geluid aan';bells()});sb.id='sound';$('full').after(' ',sb);
 const box=el('div','',null,'p'),pre=el('p',''),go=el('a','🔎 Zoek in Google'),cp=el('button','📋 Kopieer prompt',()=>{const f=()=>cp.textContent='Selecteer de tekst en kopieer';try{navigator.clipboard.writeText(pre.textContent).then(()=>cp.textContent='✅ Gekopieerd',f)}catch(e){f()}});
 box.style.display='block';go.target='_blank';go.rel='noopener';go.style.cssText='display:inline-block;background:#b3202c;color:#fff;border-radius:.5rem;padding:.55rem .8rem;margin:0 .5rem;text-decoration:none';
-box.append(el('b','Pas na het schatten: '),go,cp);$('pots').after(box);
+box.append(go,cp);$('pots').after(box);
 const oldPots=pots;
 pots=()=>{oldPots();box.hidden=!c.length;cp.textContent='📋 Kopieer prompt';if(!c.length)return;
 pre.textContent=`Quizvraag over ${c[0]} (eigenschap: ${c[1]}). Vraag: “${c[2]}” Het woord “het”, “dat” of “er” verwijst naar ${c[0]}. Ga uit van een gemiddeld, nieuw en veelvoorkomend exemplaar in België, tenzij de vraag om een record of het oudste vraagt. Gebruik recente cijfers. Bij een marge neem je het midden. Is het antwoord niet exact te kennen, maak dan de meest redelijke schatting. Antwoord met precies één getal in cijfers, zonder uitleg, zonder marge en zonder extra tekst.`;
@@ -149,5 +170,10 @@ if(!(r.sources||[]).length)src.textContent='Zonder bron, uit het geheugen van de
 else for(const x of r.sources.slice(0,2))if(/^https?:/.test(x.url)){const a=el('a',(x.title||'Bron')+' ');a.href=x.url;a.target='_blank';a.rel='noopener';a.style.color='#b3202c';src.append(a)}}
 catch(e){if(id!==n)return;out.textContent='';src.textContent='Niet gelukt. Gebruik “Zoek antwoord”.'}
 if(id===n)ask.disabled=false}})();
+const hero=el('div','',null,'hero');
+hero.innerHTML='<div class="big">🐘🎁</div><b>Wie opent het eerste pakje?</b><div class="steps"><span>🎰 Trek een vraag</span><span>✏️ Schat allemaal</span><span>🏆 Scoor punten</span></div>';
+$('pots').before(hero);
+const help=$('draw').nextElementSibling,basePots=pots;
+pots=()=>{basePots();const on=c.length>0;hero.hidden=on;$('r').hidden=!on;$('pots').hidden=!on;box.hidden=!on;if(help&&help.tagName=='P')help.hidden=!on;$('draw').textContent=on?'🎰 Nieuwe ronde':'🎄 Start de quiz!'};
 pots();board();
 </script></body></html>
