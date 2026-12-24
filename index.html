@@ -67,6 +67,22 @@ button{transition:transform .15s}button:hover{transform:scale(1.06) rotate(-1deg
 .rules li{margin:.45rem 0;padding:.5rem .9rem;border-radius:1rem;color:#1d2b22;background:#ffc857}
 .rules li:nth-child(3n+2){background:#5fd39a}.rules li:nth-child(3n){background:#ff85b3}
 .hero .rules b{display:inline;font:inherit;font-weight:600;color:inherit}
+
+/* telefoon */
+@media (max-height:500px),(max-width:600px){
+main{padding:1.6rem max(.8rem,env(safe-area-inset-right,0px)) 1rem max(.8rem,env(safe-area-inset-left,0px));gap:0 1rem}
+h1{font-size:1.6rem}h1 small{font-size:.6em!important}h2{font-size:1.3rem}
+.bulbs{font-size:.8rem}.bulbs i{width:.5rem;height:.8rem}
+.floor,.boom{display:none}
+.hero{padding:0}.hero .big{display:none}.hero b{font-size:1.4rem}
+.rules{font-size:.85rem}.rules li{margin:.25rem 0;padding:.3rem .6rem;border-radius:.6rem}
+main>div:first-of-type{display:flex;flex-direction:column}
+#draw{order:-1;font-size:1.1rem;padding:.55rem;margin:.3rem 0}
+#pots .p{min-height:0;font-size:.95rem;margin:.25rem 0;padding:.35rem .6rem}
+input,button{font-size:16px;padding:.4rem .6rem}
+#list{grid-template-columns:1fr}
+}
+@media (max-height:500px) and (min-width:600px){main{grid-template-columns:3fr 2fr;align-items:start}h1{grid-column:1/-1;text-align:center}}
 </style></head><body><main>
 <h1>🎄 De knetterknotse witte olifantenquiz 🥂<small style="display:block;font-size:.45em">U geprezenteerdt door Jonaz en Henry</small></h1><div>
 <p id="r"></p><div id="pots"></div>
@@ -135,7 +151,7 @@ function deco(txt,cls,css){const e=el('div',txt,null,'deco '+cls);e.setAttribute
 const bulbs=deco('','bulbs');for(let i=0;i<30;i++){const b=el('i','');b.style.color=['#ff4d4d','#ffd66b','#4dff88','#4db8ff'][i%4];b.style.animationDelay=(i%5)*.25+'s';bulbs.append(b)}
 const floor=deco('','floor');for(const x of '🎄🎁⛄🦌🎅🍾🥂🔔🕯️🤶🍪🧦⭐🎉🎄'.match(/\p{Extended_Pictographic}\uFE0F?/gu))floor.append(el('span',x));
 for(let i=0;i<40;i++)deco(rnd(['❄','❅','❆','•','✨']),'fall',{left:Math.random()*100+'vw',fontSize:.8+Math.random()*1.4+'rem',animationDuration:6+Math.random()*9+'s',animationDelay:-Math.random()*15+'s',opacity:.8});
-[[4,8],[90,10],[2,55],[93,60]].forEach(([x,y],i)=>deco('🎆','boom',{left:x+'vw',top:y+'vh',animationDelay:i*.6+'s'}));
+[[4,8],[90,10],[2,55],[93,60]].forEach(([x,y],i)=>deco('🎉','boom',{left:x+'vw',top:y+'vh',animationDelay:i*.6+'s'}));
 $('full').onclick=()=>{const r=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(r.requestFullscreen)r.requestFullscreen().catch(()=>{})};
 let ac,mute=false;
 function tone(f,t=0,dur=.15,type='triangle',vol=.2){if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,a);g.gain.exponentialRampToValueAtTime(.001,a+dur);o.connect(g);g.connect(ac.destination);o.start(a);o.stop(a+dur)}catch(e){}}
